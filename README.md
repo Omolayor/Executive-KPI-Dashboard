@@ -7,7 +7,7 @@
 ![ZoomCharts](https://img.shields.io/badge/ZoomCharts-Drill%20Down%20PRO-E2007A)
 ![Award](https://img.shields.io/badge/Award-1st%20Runner--up-2E4A9E)
 
-**[▶ View the interactive Power BI dashboard](https://app.powerbi.com/view?r=eyJrIjoiNTM1NGIxY2YtZGI5OS00YzhhLWFmNGYtMzM1ZTgzNmQwYjliIiwidCI6IjQ2NTRiNmYxLTBlNDctNDU3OS1hOGExLTAyZmU5ZDk0M2M3YiIsImMiOjl9)** · **[💼 LinkedIn](https://www.linkedin.com/in/akindele-omolayo-ab638222b)**
+**[▶ View the interactive Power BI dashboard](https://app.powerbi.com/view?r=eyJrIjoiNTM1NGIxY2YtZGI5OS00Y2M1LWJhZTEtZDM5YjY4YTNmNTdhIiwidCI6IjQ2NTRiNmYxLTBlNDctNDU3OS1hOGExLTAyZmU5ZDk0M2M3YiIsImMiOjl9)** · **[💼 LinkedIn](https://www.linkedin.com/in/akindele-omolayo-ab638222b)**
 
 A four-page executive KPI report for **Nexoria Group**, a fictional company with three divisions (Technology, Operations, Commercial) selling in three regions (AMER, EMEA, APAC). It compares actuals with budget and the prior year, and lets leaders drill from division to business unit to product line, and from region to country.
 
