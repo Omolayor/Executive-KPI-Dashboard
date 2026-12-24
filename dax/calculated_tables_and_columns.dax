@@ -1,0 +1,118 @@
+// Nexoria Executive KPI Report — calculated tables and columns
+
+// ---------- DimDate[Quarterr] (calculated column) ----------
+DimDate[Quarterr] =
+FORMAT([Year], "0000") & " Q" & RIGHT([Quarter],1)
+
+// ---------- DimDate[YearQuarterSort] (calculated column) ----------
+DimDate[YearQuarterSort] =
+[Year] * 10 + VALUE(RIGHT([Quarter],1))
+
+// ---------- DimOrg[Priority Sort Column] (calculated column) ----------
+DimOrg[Priority Sort Column] =
+VAR priority =
+    SWITCH(
+        TRUE(),
+        [Priority Score] >= 120, 3,
+        [Priority Score] >= 60, 2,
+        1
+    )
+RETURN priority
+
+// ---------- Currency View (calculated table) ----------
+Currency View =
+DATATABLE(
+    "CurrencyView", STRING,
+    {
+        {"Reporting"},
+        {"Local"}
+    }
+)
+
+// ---------- Scenario Selector (calculated table) ----------
+Scenario Selector =
+DATATABLE(
+    "ScenarioName", STRING,
+    {
+        {"Actual"},
+        {"Budget"},
+        {"Forecast"}
+    }
+)
+
+// ---------- Calculated Measures[Column] (calculated column) ----------
+Calculated Measures[Column] =
+
+
+// ---------- Parameter (calculated table) ----------
+Parameter =
+{
+    ("Cycle Time Actual YTD", NAMEOF('Calculated Measures'[Cycle Time Actual YTD]), 0),
+    ("OTD % Actual YTD", NAMEOF('Calculated Measures'[OTD % Actual YTD]), 1),
+    ("Uptime % Actual YTD", NAMEOF('Calculated Measures'[System Uptime Actual YTD]), 2)
+}
+
+// ---------- Cycle Time Category Table (calculated table) ----------
+Cycle Time Category Table =
+DATATABLE (
+    "Cycle Category", STRING,
+    {
+        {"Faster (Good)"},
+        {"On Target"},
+        {"Slower (Bad)"}
+    }
+)
+
+// ---------- Margin Category Table (calculated table) ----------
+Margin Category Table =
+DATATABLE (
+    "Margin Category", STRING,
+    {
+        {"Improving"},
+        {"Stable"},
+        {"Declining"}
+    }
+)
+
+// ---------- Parameter 2 (calculated table) ----------
+Parameter 2 =
+{("Margin Var (bps)", NAMEOF('Calculated Measures'[Margin Var (bps)]), 2),
+    ("Cycle Time Var vs Budget", NAMEOF('Calculated Measures'[Cycle Time Var vs Budget]), 3)
+}
+
+// ---------- Currency Table (calculated table) ----------
+Currency Table =
+DATATABLE(
+    "Currency", STRING,
+    "Symbol", STRING,
+    {
+        {"USD", "$"},
+        {"EUR", "€"}
+    }
+)
+
+// ---------- Currency Toggle (calculated table) ----------
+Currency Toggle =
+DATATABLE(
+    "Currency", STRING,
+    {
+        {"USD"},
+        {"EUR"}
+    }
+)
+
+// ---------- Parameter 3 (calculated table) ----------
+Parameter 3 =
+{
+    ("Active Customers Actual", NAMEOF('Calculated Measures'[Active Customers Actual]), 0),
+    ("Net Customer Adds Actual", NAMEOF('Calculated Measures'[Net Customer Adds Actual]), 1),
+    ("Headcount Actual", NAMEOF('Revenue Measures'[Headcount Actual]), 2)
+}
+
+// ---------- Parameter 4 (calculated table) ----------
+Parameter 4 =
+{
+    ("Revenue Actual", NAMEOF('Calculated Measures'[Revenue Actual Selected]), 0),
+    ("EBITDA Actual", NAMEOF('Calculated Measures'[EBITDA Actual Selected]), 1),
+    ("EBITDA Margin", NAMEOF('Revenue Measures'[EBITDA Margin]), 2)
+}

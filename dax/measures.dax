@@ -1,0 +1,1434 @@
+// Nexoria Executive KPI Report — DAX measures used by the report
+// 175 of 490 measures in the model: every measure a visual, field parameter or another used measure depends on.
+
+// ===================== Measures =====================
+MEASURE 'Calculated Measures'[Value] =
+    SUM ( FactKPI_Monthly[Value] )
+
+MEASURE 'Calculated Measures'[Revenue Raw] =
+    CALCULATE ( [Value], DimKPI[KPIName] = "Revenue" )
+    // format: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+
+MEASURE 'Calculated Measures'[EBITDA Raw] =
+    CALCULATE ( [Value], DimKPI[KPIName] = "EBITDA" )
+
+MEASURE 'Calculated Measures'[EBITDA Margin ΔPY Color] =
+    IF ( [EBITDA Margin Var PY] >= 0, "#2E7D32", "#C62828" )
+
+MEASURE 'Calculated Measures'[On-time Delivery Budget YTD] =
+    CALCULATE(
+        AVERAGE(FactKPI_Monthly[Value]),
+        DimKPI[KPIName] = "On-time Delivery %",
+        FactKPI_Monthly[Scenario] = "Budget",
+        DATESYTD(DimDate[MonthStartDate])
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Margin YTD] =
+    DIVIDE(
+        [EBITDA Actual YTD],
+        [Revenue Actual YTD]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Margin Budget] =
+    DIVIDE(
+        [EBITDA Budget YTD],
+        [Revenue Budget YTD]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Margin Var (bps)] =
+    ([EBITDA Margin Actual YTD] - [EBITDA Margin Budget YTD]) * 10000
+
+MEASURE 'Calculated Measures'[On-time Delivery Actual YTD] =
+    CALCULATE(
+        AVERAGE(FactKPI_Monthly[Value]),
+        DimKPI[KPIName] = "On-time Delivery %",
+        FactKPI_Monthly[Scenario] = "Actual",
+        DATESYTD(DimDate[MonthStartDate])
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[On-time Delivery PY] =
+    CALCULATE(
+        [On-time Delivery Actual YTD],
+        DATEADD(DimDate[MonthStartDate], -1, YEAR)
+    )
+
+MEASURE 'Calculated Measures'[On-time Delivery Var PY] =
+    [On-time Delivery Actual YTD] - [On-time Delivery PY]
+
+MEASURE 'Calculated Measures'[On-time Delivery Var vs Budget] =
+    [On-time Delivery Actual YTD] - [On-time Delivery Budget YTD]
+
+MEASURE 'Calculated Measures'[On-time Delivery Color] =
+    IF ( [On-time Delivery Var PY] >= 0, "#2E7D32", "#C62828" )
+
+MEASURE 'Calculated Measures'[System Uptime Actual YTD] =
+    VAR val =
+        CALCULATE(
+            AVERAGE(FactKPI_Monthly[Value]),
+            DimKPI[KPIName] = "System Uptime %",
+            FactKPI_Monthly[Scenario] = "Actual",
+            DATESYTD(DimDate[MonthStartDate])
+        )
+    RETURN
+    MIN(val, 1)
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Cycle Time Actual YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        [Cycle Time Actual],
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time Budget YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        [Cycle Time Budget],
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+
+MEASURE 'Calculated Measures'[On-time Delivery BU Color] =
+    IF ( [On-time Delivery Var vs Budget] >= 0, "#2E7D32", "#C62828" )
+
+MEASURE 'Calculated Measures'[Budget] =
+    CALCULATE (
+        [Value],
+        FactKPI_Monthly[Scenario] = "Budget"
+    )
+
+MEASURE 'Calculated Measures'[Budget YTD] =
+    TOTALYTD (
+        [Budget],
+        DimDate[MonthStartDate]
+    )
+
+MEASURE 'Calculated Measures'[OTD %] =
+    CALCULATE (
+        AVERAGE ( FactKPI_Monthly[Value] ),
+        DimKPI[KPIName] = "On-time Delivery %"
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[OTD % Actual] =
+    CALCULATE (
+        [OTD %],
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[OTD % Actual YTD] =
+    CALCULATE (
+        [OTD %],
+        FactKPI_Monthly[Scenario] = "Actual",
+        DATESYTD ( DimDate[MonthStartDate] )
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[OTD % Budget YTD] =
+    CALCULATE (
+        [OTD %],
+        FactKPI_Monthly[Scenario] = "Budget",
+        DATESYTD ( DimDate[MonthStartDate] )
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Cycle Time] =
+    CALCULATE (
+        AVERAGE ( FactKPI_Monthly[Value] ),
+        DimKPI[KPIName] = "Cycle Time (days)"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time Actual] =
+    CALCULATE(
+        AVERAGE(FactKPI_Monthly[Value]),
+        FactKPI_Monthly[KPIKey] = 90,   -- Cycle Time
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time Budget] =
+    CALCULATE(
+        AVERAGE(FactKPI_Monthly[Value]),
+        FactKPI_Monthly[KPIKey] = 90,
+        FactKPI_Monthly[Scenario] = "Budget"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time Var vs Budget YTD] =
+    [Cycle Time Actual YTD] - [Cycle Time Budget YTD]
+
+MEASURE 'Calculated Measures'[Active Customers Actual] =
+    CALCULATE(
+        LASTNONBLANKVALUE(
+            DimDate[MonthStartDate],
+            [Value]
+        ),
+        DimKPI[KPIName] = "Active Customers",
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds Actual] =
+    CALCULATE(
+        [Value],
+        DimKPI[KPIName] = "Net Customer Adds",
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time Var Display] =
+    VAR val = [Cycle Time Var vs Budget YTD]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        
+        ABS(val) < 0.05,
+            "▬ " & FORMAT(val, "0.0") & " days",
+        
+        val < 0,
+            "▲ " & FORMAT(val, "0.0") & " days",   -- GOOD (faster)
+        
+        val > 0,
+            "▼ +" & FORMAT(val, "0.0") & " days"   -- BAD (slower)
+    )
+
+MEASURE 'Calculated Measures'[Executive Insight] =
+    VAR worstBU =
+        TOPN(
+            1,
+            VALUES(DimOrg[BusinessUnit]),
+            [Revenue Var],
+            ASC
+        )
+    
+    VAR BUName =
+        MAXX(worstBU, DimOrg[BusinessUnit])
+    
+    VAR rev =
+        MAXX(worstBU, [Revenue Var])
+    
+    VAR actionText =
+        CALCULATE([Action], worstBU)
+    
+    RETURN
+    BUName &
+    " is driving the revenue shortfall with " &
+    FORMAT(rev / 1000000, "€#,0M") &
+    " impact. Focus on " &
+    actionText
+
+MEASURE 'Calculated Measures'[Contribution %] =
+    DIVIDE(
+        [Revenue Var],
+        [Total Revenue Var]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Exchange Rate] =
+    SWITCH(
+        SELECTEDVALUE('Currency Table'[Currency]),
+        "USD", 1,
+        "EUR", 0.92,   -- example rate
+        1
+    )
+
+MEASURE 'Calculated Measures'[FX Rate] =
+    SWITCH(
+        SELECTEDVALUE('Currency Table'[Currency], "USD"),
+        "USD", 1,
+        "EUR", 0.92,
+        "GBP", 0.78,
+        1
+    )
+
+MEASURE 'Calculated Measures'[Revenue Actual YTD (FX)] =
+    [Revenue Actual YTD] *
+    SWITCH(
+        SELECTEDVALUE('Currency Table'[Currency], "USD"),
+        "USD", 1,
+        "EUR", 0.92,
+        1
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Actual YTD (FX)] =
+    [EBITDA Actual YTD] * [FX Rate]
+
+MEASURE 'Calculated Measures'[EUR to USD Rate] =
+    1.1
+
+MEASURE 'Calculated Measures'[Value USD] =
+    SUMX(
+        FactKPI_Monthly,
+        VAR LocalValue = FactKPI_Monthly[Value]
+        VAR Curr = RELATED(DimRegion[Currency])
+        RETURN
+            IF(
+                Curr = "EUR",
+                LocalValue * [EUR to USD Rate],
+                LocalValue
+            )
+    )
+
+MEASURE 'Calculated Measures'[Value Selected Currency] =
+    VAR SelectedCurrency =
+        SELECTEDVALUE('Currency Table'[Currency], "USD")
+    
+    RETURN
+    SWITCH(
+        SelectedCurrency,
+        "USD", [Value USD],
+        "EUR",
+            SUMX(
+                FactKPI_Monthly,
+                VAR LocalValue = FactKPI_Monthly[Value]
+                VAR Curr = RELATED(DimRegion[Currency])
+                RETURN
+                    IF(
+                        Curr = "USD",
+                        LocalValue / [EUR to USD Rate],
+                        LocalValue
+                    )
+            )
+    )
+
+MEASURE 'Calculated Measures'[Revenue Selected Currency] =
+    CALCULATE (
+        [Value Selected Currency],
+        DimKPI[KPIName] = "Revenue"
+    )
+
+MEASURE 'Calculated Measures'[Active Customers Actual YTD] =
+    CALCULATE(
+        LASTNONBLANKVALUE(
+            DimDate[MonthStartDate],
+            [Value]
+        ),
+        DimKPI[KPIName] = "Active Customers",
+        FactKPI_Monthly[Scenario] = "Actual",
+        DATESYTD(DimDate[MonthStartDate])
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds Actual YTD] =
+    TOTALYTD(
+        [Net Customer Adds Actual],
+        DimDate[MonthStartDate]
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds Budget YTD] =
+    CALCULATE (
+        [Budget YTD],
+        DimKPI[KPIName] = "Net Customer Adds"
+    )
+
+MEASURE 'Calculated Measures'[Headcount Actual YTD] =
+    CALCULATE(
+        LASTNONBLANKVALUE(
+            DimDate[MonthStartDate],
+            [Value]
+        ),
+        DimKPI[KPIName] = "Headcount",
+        FactKPI_Monthly[Scenario] = "Actual",
+        DATESYTD(DimDate[MonthStartDate])
+    )
+
+MEASURE 'Calculated Measures'[Headcount Budget YTD] =
+    CALCULATE(
+        LASTNONBLANKVALUE(
+            DimDate[MonthStartDate],
+            [Value]
+        ),
+        DimKPI[KPIName] = "Headcount",
+        FactKPI_Monthly[Scenario] = "Budget",
+        DATESYTD(DimDate[MonthStartDate])
+    )
+
+MEASURE 'Calculated Measures'[Headcount Var vs Budget YTD] =
+    [Headcount Actual YTD] - [Headcount Budget YTD]
+
+MEASURE 'Calculated Measures'[Revenue per Head] =
+    DIVIDE(
+        [Revenue Actual YTD (FX)],
+        [Headcount Actual YTD]
+    )
+
+MEASURE 'Calculated Measures'[Customers per Head] =
+    DIVIDE (
+        [Active Customers Actual YTD],
+        [Headcount Actual YTD]
+    )
+
+MEASURE 'Calculated Measures'[Active Customers Var vs PY YTD] =
+    [Active Customers Actual YTD] - [Active Customers PY YTD]
+
+MEASURE 'Calculated Measures'[Active Customers PY YTD] =
+    CALCULATE(
+        LASTNONBLANKVALUE(
+            DimDate[MonthStartDate],
+            [Value]
+        ),
+        DimKPI[KPIName] = "Active Customers",
+        FactKPI_Monthly[Scenario] = "Actual",
+        SAMEPERIODLASTYEAR(DimDate[MonthStartDate])
+    )
+
+MEASURE 'Calculated Measures'[Active Customers YoY %] =
+    DIVIDE(
+        [Active Customers Var vs PY YTD],
+        [Active Customers PY YTD]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Net Adds Var vs PY YTD] =
+    [Net Customer Adds Actual YTD] - [Net Customer Adds PY YTD]
+
+MEASURE 'Calculated Measures'[Net Customer Adds PY YTD] =
+    CALCULATE(
+        [Net Customer Adds Actual YTD],
+        SAMEPERIODLASTYEAR(DimDate[MonthStartDate])
+    )
+
+MEASURE 'Calculated Measures'[Net Adds YoY %] =
+    DIVIDE(
+        [Net Adds Var vs PY YTD],
+        [Net Customer Adds PY YTD]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Headcount Var %] =
+    DIVIDE(
+        [Headcount Var vs Budget YTD],
+        [Headcount Budget YTD]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Revenue per Head Budget] =
+    DIVIDE(
+        [Revenue Budget YTD],
+        [Headcount Budget YTD]
+    )
+
+MEASURE 'Calculated Measures'[Revenue per Head Var] =
+    [Revenue per Head] - [Revenue per Head Budget]
+
+MEASURE 'Calculated Measures'[Revenue per Head Var %] =
+    DIVIDE(
+        [Revenue per Head Var],
+        [Revenue per Head Budget]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Color] =
+    SWITCH(
+        TRUE(),
+        [Active Customers Var vs PY YTD] > 0, "#2E7D32",   -- green
+        [Active Customers Var vs PY YTD] < 0, "#C62828",   -- red
+        "#757575"                                          -- grey
+    )
+
+MEASURE 'Calculated Measures'[Active Customers Sub Display] =
+    VAR _val = [Active Customers Var vs PY YTD]
+    VAR _arrow =
+        SWITCH(
+            TRUE(),
+            _val > 0, "▲",
+            _val < 0, "▼",
+            "■"
+        )
+    RETURN
+    _arrow & " " & FORMAT(_val, "+#,0; -#,0; 0")
+
+MEASURE 'Calculated Measures'[Active Customers YoY Display] =
+    VAR _val = [Active Customers YoY %]
+    VAR _arrow =
+        SWITCH(
+            TRUE(),
+            _val > 0, "▲",
+            _val < 0, "▼",
+            "■"
+        )
+    RETURN
+    _arrow & " " & FORMAT(_val, "0.00%")
+
+MEASURE 'Calculated Measures'[YoY Color] =
+    SWITCH(
+        TRUE(),
+        [Active Customers YoY %] > 0, "#2E7D32",   -- green
+        [Active Customers YoY %] < 0, "#C62828",   -- red
+        "#757575"
+    )
+
+MEASURE 'Calculated Measures'[Net Adds Sub Display] =
+    VAR _val = [Net Adds Var vs PY YTD]
+    VAR _arrow =
+        SWITCH(
+            TRUE(),
+            _val > 0, "▲",
+            _val < 0, "▼",
+            "■"
+        )
+    RETURN
+    _arrow & " " & FORMAT(_val, "+#,0; -#,0; 0")
+
+MEASURE 'Calculated Measures'[Net Adds YoY Display] =
+    VAR _val = [Net Adds YoY %]
+    VAR _arrow =
+        SWITCH(
+            TRUE(),
+            _val > 0, "▲",
+            _val < 0, "▼",
+            "■"
+        )
+    RETURN
+    _arrow & " " & FORMAT(_val, "0.00%")
+
+MEASURE 'Calculated Measures'[Net Adds Color] =
+    SWITCH(
+        TRUE(),
+        [Net Adds Var vs PY YTD] > 0, "#2E7D32",
+        [Net Adds Var vs PY YTD] < 0, "#C62828",
+        "#757575"
+    )
+
+MEASURE 'Calculated Measures'[Headcount Sub Display] =
+    VAR _val = [Headcount Var vs Budget YTD]
+    VAR _arrow =
+        SWITCH(
+            TRUE(),
+            _val < 0, "▲",
+            _val > 0, "▼",
+            "■"
+        )
+    RETURN
+    _arrow & " " & FORMAT(_val, "+#,0; -#,0; 0")
+
+MEASURE 'Calculated Measures'[Headcount Color] =
+    SWITCH(
+        TRUE(),
+        [Headcount Var vs Budget YTD] < 0, "#2E7D32",   -- green
+        [Headcount Var vs Budget YTD] > 0, "#C62828",   -- red
+        "#757575"
+    )
+
+MEASURE 'Calculated Measures'[Headcount % Display] =
+    VAR _val = [Headcount Var %]
+    VAR _arrow =
+        SWITCH(
+            TRUE(),
+            _val < 0, "▲",
+            _val > 0, "▼",
+            "■"
+        )
+    RETURN
+    _arrow & " " & FORMAT(_val, "0.00%")
+
+MEASURE 'Calculated Measures'[EBITDA USD] =
+    CALCULATE([Value], DimKPI[KPIName] = "EBITDA")
+
+MEASURE 'Calculated Measures'[EBITDA EUR] =
+    [EBITDA USD] * [Exchange Rate]
+
+MEASURE 'Calculated Measures'[EBITDA Selected] =
+    SWITCH(
+        SELECTEDVALUE('Currency Table'[Currency]),
+        "USD", [EBITDA USD],
+        "EUR", [EBITDA EUR],
+        [EBITDA USD]
+    )
+
+MEASURE 'Calculated Measures'[EBITDA YTD PY Selected] =
+    CALCULATE(
+        [EBITDA YTD Selected],
+        SAMEPERIODLASTYEAR(DimDate[MonthStartDate])
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Budget YTD Selected] =
+    TOTALYTD(
+        [EBITDA Budget],
+        DimDate[MonthStartDate]
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Var BU] =
+    [EBITDA Actual YTD Selected] - [EBITDA Budget YTD Selected]
+
+MEASURE 'Calculated Measures'[EBITDA Var BU %] =
+    DIVIDE([EBITDA Var BU], [EBITDA Budget YTD Selected])
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[EBITDA BU Value Formatted] =
+    VAR CurrSymbol = SELECTEDVALUE('Currency Table'[Symbol], "$")
+    VAR BU = [EBITDA Var BU]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ABS(BU) >= 1000000000, CurrSymbol & FORMAT(BU / 1000000000, "+0.0;-0.0") & "bn",
+        ABS(BU) >= 1000000, CurrSymbol & FORMAT(BU / 1000000, "+0.0;-0.0") & "M",
+        CurrSymbol & FORMAT(BU, "+#,0;-#,0")
+    )
+
+MEASURE 'Calculated Measures'[Revenue Actual Selected] =
+    SWITCH(
+        SELECTEDVALUE('Currency Table'[Currency], "USD"),
+        "USD", [Revenue Actual USD],
+        "EUR", [Revenue Actual EUR],
+        [Revenue Actual USD]
+    )
+
+MEASURE 'Calculated Measures'[Revenue YTD PY Selected] =
+    CALCULATE(
+        [Revenue Actual YTD Selected],
+        SAMEPERIODLASTYEAR(DimDate[MonthStartDate])
+    )
+
+MEASURE 'Calculated Measures'[Revenue Budget YTD Selected] =
+    TOTALYTD([Revenue Budget Selected], DimDate[MonthStartDate])
+
+MEASURE 'Calculated Measures'[Revenue Var BU] =
+    [Revenue Actual YTD Selected] - [Revenue Budget YTD Selected]
+
+MEASURE 'Calculated Measures'[Revenue Var BU %] =
+    DIVIDE([Revenue Var BU], [Revenue Budget YTD Selected])
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Region Revenue Var %] =
+    DIVIDE(
+        [Revenue Actual] - [Revenue Budget],
+        [Revenue Budget]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Total Revenue Var] =
+    CALCULATE(
+        [Revenue Var],
+        ALL(DimOrg)
+    )
+
+MEASURE 'Calculated Measures'[Revenue Var] =
+    [Revenue Actual Selected] - [Revenue Budget Selected]
+
+MEASURE 'Calculated Measures'[Driver Rank] =
+    RANKX(
+        ALL(DimOrg[BusinessUnit]),
+        [Revenue Var],
+        ,
+        DESC
+    )
+    // format: 0
+
+MEASURE 'Calculated Measures'[Top Bottom Driver] =
+    VAR TotalBU =
+    COUNTROWS(ALL(DimOrg[BusinessUnit]))
+    RETURN
+    IF(
+        [Driver Rank] <= 3 || 
+        [Driver Rank] >= TotalBU - 2,
+        1,
+        0
+    )
+    // format: 0
+
+MEASURE 'Calculated Measures'[Revenue vs Budget %] =
+    DIVIDE(
+        [Revenue Actual] - [Revenue Budget],
+        [Revenue Budget]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[EBITDA YoY %] =
+    DIVIDE(
+        [EBITDA YoY],
+        [EBITDA YTD PY Selected]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[EBITDA YoY Display] =
+    VAR YoYValue = [EBITDA YoY]
+    VAR YoYPct = [EBITDA YoY %]
+    VAR Arrow = IF(YoYPct >= 0, "▲", "▼")
+    
+    RETURN
+    Arrow & " " &
+    [EBITDA YoY Value Formatted] &
+    " | " &
+    FORMAT(YoYPct, "+0.0%;-0.0%")
+
+MEASURE 'Calculated Measures'[EBITDA vs Budget Display] =
+    VAR BUValue = [EBITDA Var BU]
+    VAR BUPct = [EBITDA Var BU %]
+    VAR Arrow = IF(BUPct >= 0, "▲", "▼")
+    
+    RETURN
+    Arrow & " " &
+    [EBITDA BU Value Formatted] &
+    " | " &
+    FORMAT(BUPct, "+0.0%;-0.0%")
+
+MEASURE 'Calculated Measures'[EBITDA YoY Color] =
+    VAR val = [EBITDA YoY %]
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",
+        val < 0, "#C62828",
+        "#6B7280"
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Color] =
+    IF(
+        [EBITDA Var BU %] >= 0,
+        "#2E7D32",   -- green
+        "#C62828"    -- red
+    )
+
+MEASURE 'Calculated Measures'[Revenue Actual USD] =
+    CALCULATE(
+        [Revenue Raw],
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Calculated Measures'[Revenue Actual EUR] =
+    [Revenue Actual USD] * [Exchange Rate]
+
+MEASURE 'Calculated Measures'[Revenue Budget USD] =
+    CALCULATE(
+        [Revenue Raw],
+        FactKPI_Monthly[Scenario] = "Budget"
+    )
+
+MEASURE 'Calculated Measures'[Revenue Budget EUR] =
+    [Revenue Budget USD] * [Exchange Rate]
+
+MEASURE 'Calculated Measures'[Revenue Budget Selected] =
+    SWITCH(
+        SELECTEDVALUE('Currency Table'[Currency], "USD"),
+        "USD", [Revenue Budget USD],
+        "EUR", [Revenue Budget EUR],
+        [Revenue Budget USD]
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Actual USD] =
+    CALCULATE(
+        [EBITDA Raw],
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Actual EUR] =
+    [EBITDA Actual USD] * [Exchange Rate]
+
+MEASURE 'Calculated Measures'[EBITDA Actual Selected] =
+    SWITCH(
+        SELECTEDVALUE('Currency Table'[Currency], "USD"),
+        "USD", [EBITDA Actual USD],
+        "EUR", [EBITDA Actual EUR],
+        [EBITDA Actual USD]
+    )
+
+MEASURE 'Calculated Measures'[Revenue Var BU Value Formatted] =
+    VAR CurrSymbol = SELECTEDVALUE('Currency Table'[Symbol], "$")
+    VAR VarBU = [Revenue Var BU]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ABS(VarBU) >= 1000000000, CurrSymbol & FORMAT(VarBU / 1000000000, "+0.0;-0.0") & "bn",
+        ABS(VarBU) >= 1000000, CurrSymbol & FORMAT(VarBU / 1000000, "+0.0;-0.0") & "M",
+        CurrSymbol & FORMAT(VarBU, "+#,0;-#,0")
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Actual YTD Selected] =
+    TOTALYTD(
+        [EBITDA Actual Selected],
+        DimDate[MonthStartDate]
+    )
+
+MEASURE 'Calculated Measures'[EBITDA YoY] =
+    [EBITDA Actual YTD Selected] - [EBITDA YTD PY Selected]
+
+MEASURE 'Calculated Measures'[EBITDA YoY Value Formatted] =
+    VAR CurrSymbol = SELECTEDVALUE('Currency Table'[Symbol], "$")
+    VAR YoY = [EBITDA YoY]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ABS(YoY) >= 1000000000, CurrSymbol & FORMAT(YoY / 1000000000, "+0.0;-0.0") & "bn",
+        ABS(YoY) >= 1000000, CurrSymbol & FORMAT(YoY / 1000000, "+0.0;-0.0") & "M",
+        CurrSymbol & FORMAT(YoY, "+#,0;-#,0")
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Margin vs Budget] =
+    ([EBITDA Margin] - [EBITDA Margin Budget]) * 100
+
+MEASURE 'Calculated Measures'[EBITDA Margin vs Budget Display] =
+    VAR Change = [EBITDA Margin vs Budget]
+    VAR Target = [EBITDA Margin Budget] * 100
+    VAR Arrow = IF(Change >= 0, "▲", "▼")
+    
+    RETURN
+    Arrow & " " &
+    FORMAT(Change, "+0.0;-0.0") & " pts " &
+    "(Target: " & FORMAT(Target, "0.0") & "%)"
+
+MEASURE 'Calculated Measures'[EBITDA Margin vs Budget Color] =
+    IF(
+        [EBITDA Margin vs Budget] >= 0,
+        "#2E7D32",
+        "#C62828"
+    )
+
+MEASURE 'Calculated Measures'[OTD Gap] =
+    [OTD % Actual YTD] - [OTD % Budget YTD]
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Cycle Time Gap] =
+    [Cycle Time Actual YTD] - [Cycle Time Budget YTD]
+
+MEASURE 'Calculated Measures'[Operational Impact Score] =
+    ([OTD Gap] * 100) - ([Cycle Time Gap] * 5)
+
+MEASURE 'Calculated Measures'[Cycle Time Impact] =
+    -1 * [Cycle Time Gap]
+
+MEASURE 'Calculated Measures'[OTD % PY YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        [OTD % Actual],
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear - 1 &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Net Customer Adds] =
+    CALCULATE(
+        SUM(FactKPI_Monthly[Value]),
+        FactKPI_Monthly[KPIKey] = 40,
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        [Net Customer Adds],
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds YoY %] =
+    DIVIDE(
+        [Net Customer Adds YTD] - [Net Customer Adds PY YTD],
+        [Net Customer Adds PY YTD]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Net Customer Adds vs Budget %] =
+    DIVIDE(
+        [Net Customer Adds YTD] - [Net Customer Adds Budget YTD],
+        [Net Customer Adds Budget YTD]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[Net Customer Adds YoY Display] =
+    VAR curr = [Net Customer Adds YTD]
+    VAR py   = [Net Customer Adds PY YTD]
+    VAR pct  = [Net Customer Adds YoY %]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(py),
+            BLANK(),
+    
+        pct > 0,
+            "▲ " & FORMAT(pct, "+0.0%") & " (" &
+            FORMAT(curr, "#,0,.0K") & " vs " &
+            FORMAT(py, "#,0,.0K") & ")",
+    
+        pct < 0,
+            "▼ " & FORMAT(pct, "0.0%") & " (" &
+            FORMAT(curr, "#,0,.0K") & " vs " &
+            FORMAT(py, "#,0,.0K") & ")",
+    
+        "▬ 0.0%"
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds vs Budget Display] =
+    VAR curr = [Net Customer Adds YTD]
+    VAR bu   = [Net Customer Adds Budget YTD]
+    VAR pct  = [Net Customer Adds vs Budget %]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(bu),
+            BLANK(),
+    
+        pct > 0,
+            "▲ " & FORMAT(pct, "+0.0%") & " (" &
+            FORMAT(curr, "#,0,.0K") & " vs " &
+            FORMAT(bu, "#,0,.0K") & ")",
+    
+        pct < 0,
+            "▼ " & FORMAT(pct, "0.0%") & " (" &
+            FORMAT(curr, "#,0,.0K") & " vs " &
+            FORMAT(bu, "#,0,.0K") & ")",
+    
+        "▬ 0.0%"
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds Color] =
+    VAR val = [Net Customer Adds YoY %]
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",
+        val < 0, "#C62828",
+        "#6B7280"
+    )
+
+MEASURE 'Calculated Measures'[Net Customer Adds vs Budget Color] =
+    VAR val = [Net Customer Adds vs Budget %]
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",   -- Green
+        val < 0, "#C62828",   -- Red
+        "#6B7280"             -- Grey
+    )
+
+MEASURE 'Calculated Measures'[OTD YoY Display] =
+    VAR curr = [OTD % Actual YTD]
+    VAR py   = [OTD % PY YTD]
+    VAR delta = curr - py
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ABS(delta) < 0.001,
+            "▬ 0.0 pts (" & FORMAT(curr, "0.0%") & ")",
+    
+        delta > 0,
+            "▲ +" & FORMAT(delta * 100, "0.0") & " pts (" &
+            FORMAT(curr, "0.0%") & " vs " & FORMAT(py, "0.0%") & ")",
+    
+        delta < 0,
+            "▼ " & FORMAT(delta * 100, "0.0") & " pts (" &
+            FORMAT(curr, "0.0%") & " vs " & FORMAT(py, "0.0%") & ")"
+    )
+
+MEASURE 'Calculated Measures'[OTD vs Budget Display] =
+    VAR curr = [OTD % Actual YTD]
+    VAR bu   = [OTD % Budget YTD]
+    VAR delta = curr - bu
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ABS(delta) < 0.001,
+            "▬ 0.0 pts (" & FORMAT(curr, "0.0%") & ")",
+    
+        delta > 0,
+            "▲ +" & FORMAT(delta * 100, "0.0") & " pts (" &
+            FORMAT(curr, "0.0%") & " vs " & FORMAT(bu, "0.0%") & ")",
+    
+        delta < 0,
+            "▼ " & FORMAT(delta * 100, "0.0") & " pts (" &
+            FORMAT(curr, "0.0%") & " vs " & FORMAT(bu, "0.0%") & ")"
+    )
+
+MEASURE 'Calculated Measures'[OTD YoY Color] =
+    VAR val = [OTD % Actual YTD] - [OTD % PY YTD]
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",   -- Green
+        val < 0, "#C62828",   -- Red
+        "#6B7280"             -- Grey
+    )
+
+MEASURE 'Calculated Measures'[OTD vs Budget Color] =
+    VAR val = [OTD % Actual YTD] - [OTD % Budget YTD]
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",
+        val < 0, "#C62828",
+        "#6B7280"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time YoY Display] =
+    VAR curr = [Cycle Time Actual YTD]
+    VAR py   = [Cycle Time PY YTD]
+    VAR delta = curr - py
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(py),
+            BLANK(),
+    
+        delta < 0,
+            "▲ -" & FORMAT(ABS(delta), "0.0") & " (" &
+            FORMAT(curr, "0.0") & " vs " & FORMAT(py, "0.0") & ")",
+    
+        delta > 0,
+            "▼ +" & FORMAT(delta, "0.0") & " (" &
+            FORMAT(curr, "0.0") & " vs " & FORMAT(py, "0.0") & ")",
+    
+        "▬ 0.0"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time PY YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        AVERAGE(FactKPI_Monthly[Value]),
+        FactKPI_Monthly[KPIKey] = 90,          -- Cycle Time
+        FactKPI_Monthly[Scenario] = "Actual",
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear - 1 &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time vs Budget Display] =
+    VAR curr = [Cycle Time Actual YTD]
+    VAR bu   = [Cycle Time Budget YTD]
+    VAR delta = curr - bu
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+    
+        ABS(delta) < 0.1,
+        "▬ 0.0 (no change)",
+    
+        delta < 0,
+            "▲ -" & FORMAT(ABS(delta), "0.0") & " (" &
+            FORMAT(curr, "0.0") & " vs " & FORMAT(bu, "0.0") & ")",
+    
+        delta > 0,
+            "▼ +" & FORMAT(delta, "0.0") & " (" &
+            FORMAT(curr, "0.0") & " vs " & FORMAT(bu, "0.0") & ")"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time YoY Color] =
+    VAR delta = [Cycle Time Actual YTD] - [Cycle Time PY YTD]
+    RETURN
+    SWITCH(
+        TRUE(),
+        delta < 0, "#2E7D32",   -- Lower = good
+        delta > 0, "#C62828",   -- Higher = bad
+        "#6B7280"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time vs Budget Color] =
+    VAR delta = [Cycle Time Actual YTD] - [Cycle Time Budget YTD]
+    RETURN
+    SWITCH(
+        TRUE(),
+        ABS(delta) < 0.1, "#6B7280",   -- Neutral (FIX)
+        delta < 0, "#2E7D32",          -- Green (lower is better)
+        delta > 0, "#C62828"           -- Red (higher is worse)
+    )
+
+MEASURE 'Calculated Measures'[Revenue Var % of Total] =
+    DIVIDE(
+        [Revenue Var],
+        CALCULATE([Revenue Var], ALL(DimOrg[ProductLine]))
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Calculated Measures'[EBITDA Margin Actual YTD] =
+    DIVIDE(
+        [EBITDA Actual YTD Selected],
+        [Revenue Actual YTD Selected]
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Margin Budget YTD] =
+    DIVIDE(
+        [EBITDA Budget YTD Selected],
+        [Revenue Budget YTD Selected]
+    )
+
+MEASURE 'Calculated Measures'[EBITDA Margin Var (bps)] =
+    ([EBITDA Margin Actual] - [EBITDA Margin Budget]) * 10000
+
+MEASURE 'Calculated Measures'[Action] =
+    SWITCH(
+        TRUE(),
+    
+        [Revenue Var] < 0 && [EBITDA Margin Var (bps)] < 0,
+            "Fix Pricing / Cost",
+    
+        [EBITDA Margin Var (bps)] < 0,
+            "Fix Cost Structure",
+    
+        [Cycle Time Gap] > 0,
+            "Improve Efficiency",
+    
+        [Revenue Var] < 0,
+            "Recover Revenue",
+    
+        "Stable"
+    )
+
+MEASURE 'Calculated Measures'[Cycle Time Var Color] =
+    VAR val = [Cycle Time Var vs Budget YTD]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        
+        ABS(val) < 0.05, "#6B7280",   -- Neutral (grey)
+        
+        val < 0, "#2E7D32",           -- GOOD (green)
+        
+        val > 0, "#C62828"            -- BAD (red)
+    )
+
+MEASURE 'Calculated Measures'[Headcount Var vs Budget] =
+    [Headcount Actual YTD] - [Headcount Budget YTD]
+
+MEASURE 'Calculated Measures'[Headcount Colour] =
+    VAR val = [Headcount Var vs Budget]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+    
+        ABS(val) <= 5, "#2E7D32",      -- Green (balanced)
+    
+        val > 5, "#C62828",            -- Red (overstaffed)
+    
+        val < -5, "#F9A825"            -- Amber (understaffed)
+    )
+
+MEASURE 'Revenue Measures'[Revenue Actual] =
+    CALCULATE(
+        SUM(FactKPI_Monthly[Value]),
+        FactKPI_Monthly[KPIKey] = 10,
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Revenue Measures'[Revenue Budget] =
+    CALCULATE(
+        SUM(FactKPI_Monthly[Value]),
+        DimKPI[KPIName] = "Revenue",
+        FactKPI_Monthly[Scenario] = "Budget"
+    )
+
+MEASURE 'Revenue Measures'[Revenue Forecast] =
+    CALCULATE (
+        [Revenue Selected Currency],
+        FactKPI_Monthly[Scenario] = "Forecast"
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Actual] =
+    CALCULATE(
+        SUM(FactKPI_Monthly[Value]),
+        FactKPI_Monthly[KPIKey] = 20,
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Budget] =
+    CALCULATE(
+        SUM(FactKPI_Monthly[Value]),
+        FactKPI_Monthly[KPIKey] = 20,
+        FactKPI_Monthly[Scenario] = "Budget"
+    )
+
+MEASURE 'Revenue Measures'[Headcount Actual] =
+    CALCULATE(
+        LASTNONBLANKVALUE(
+            DimDate[MonthStartDate],
+            [Value]
+        ),
+        DimKPI[KPIName] = "Headcount",
+        FactKPI_Monthly[Scenario] = "Actual"
+    )
+
+MEASURE 'Revenue Measures'[Revenue Actual YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        [Revenue Actual],
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+
+MEASURE 'Revenue Measures'[Revenue Budget YTD] =
+    TOTALYTD ( [Revenue Budget], DimDate[MonthStartDate] )
+
+MEASURE 'Revenue Measures'[EBITDA Actual YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        [EBITDA Actual],
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Budget YTD] =
+    VAR CurrentMonth = MAX(DimDate[MonthKey])
+    VAR CurrentYear = INT(CurrentMonth / 100)
+    VAR CurrentMonthNum = MOD(CurrentMonth, 100)
+    
+    RETURN
+    CALCULATE(
+        [EBITDA Budget],
+        FILTER(
+            ALL(DimDate),
+            DimDate[Year] = CurrentYear &&
+            DimDate[MonthNumber] <= CurrentMonthNum
+        )
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Margin Actual] =
+    DIVIDE ( [EBITDA Actual], [Revenue Actual] )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Revenue Measures'[EBITDA Margin Budget] =
+    DIVIDE ( [EBITDA Budget], [Revenue Budget] )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Revenue Measures'[Revenue Var vs Forecast] =
+    [Revenue Actual] - [Revenue Forecast]
+
+MEASURE 'Revenue Measures'[Revenue YoY] =
+    [Revenue Actual YTD Selected] - [Revenue YTD PY Selected]
+
+MEASURE 'Revenue Measures'[Revenue YoY %] =
+    DIVIDE(
+        [Revenue Actual YTD Selected] - [Revenue YTD PY Selected],
+        [Revenue YTD PY Selected]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Revenue Measures'[Selected Month Label] =
+    FORMAT ( MAX ( DimDate[MonthStartDate] ), "MMM''yy" )
+
+MEASURE 'Revenue Measures'[Revenue KPI Subtitle] =
+    VAR Curr =
+        SWITCH(
+            SELECTEDVALUE('Currency Table'[Currency]),
+            "USD", "$",
+            "EUR", "€",
+            "$"
+        )
+    RETURN
+    Curr & " | " & [Selected Month Label]
+
+MEASURE 'Revenue Measures'[EBITDA YTD Selected] =
+    TOTALYTD(
+        [EBITDA Selected],
+        DimDate[MonthStartDate]
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Margin] =
+    DIVIDE(
+        [EBITDA Actual Selected],
+        [Revenue Actual Selected]
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Revenue Measures'[EBITDA Margin YTD] =
+    DIVIDE(
+        TOTALYTD([EBITDA Actual Selected], DimDate[MonthStartDate]),
+        TOTALYTD([Revenue Actual Selected], DimDate[MonthStartDate])
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Margin PY] =
+    CALCULATE(
+        [EBITDA Margin Actual],
+        FILTER(
+            ALL(DimDate),
+            DimDate[MonthKey] = MAX(DimDate[MonthKey]) - 100
+        )
+    )
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Revenue Measures'[EBITDA Margin Var PY] =
+    [EBITDA Margin YTD] - [EBITDA Margin PY]
+
+MEASURE 'Revenue Measures'[EBITDA Margin ΔPY Display] =
+    VAR Val = ROUND([EBITDA Margin Var PY], 3)
+    
+    RETURN
+    IF(
+        ABS(Val) < 0.0005,
+        "0.0%",
+        IF(
+            Val > 0,
+            "▲ +" & FORMAT(Val, "0.0%"),
+            "▼ -" & FORMAT(ABS(Val), "0.0%")
+        )
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Margin ΔBU Display] =
+    VAR VarVal = [EBITDA Margin Var vs Budget]
+    
+    VAR Arrow =
+        SWITCH(
+            TRUE(),
+            VarVal > 0, "▲",
+            VarVal < 0, "▼",
+            ""
+        )
+    
+    VAR Sign =
+        SWITCH(
+            TRUE(),
+            VarVal > 0, "+",
+            VarVal < 0, "-",
+            ""
+        )
+    
+    RETURN
+    IF(
+        ABS(VarVal) < 0.0001,
+        "0.0%",
+        Arrow & " " &
+        Sign & FORMAT(ABS(VarVal), "0.0%")
+    )
+
+MEASURE 'Revenue Measures'[EBITDA Margin Var vs Budget] =
+    [EBITDA Margin YTD] - [EBITDA Margin Budget]
+
+MEASURE 'Revenue Measures'[EBITDA Margin ΔBU Color] =
+    IF ( [EBITDA Margin Var vs Budget] >= 0, "#2E7D32", "#C62828" )
+
+MEASURE 'Revenue Measures'[Revenue Var vs Budget YTD] =
+    [Revenue Actual YTD] - [Revenue Budget YTD]
+
+MEASURE 'Revenue Measures'[Revenue Var %] =
+    DIVIDE([Revenue Var vs Budget YTD], [Revenue Budget YTD])
+    // format: 0.00%;-0.00%;0.00%
+
+MEASURE 'Revenue Measures'[Revenue Contribution] =
+    [Revenue Actual YTD Selected] - [Revenue Budget YTD Selected]
+
+MEASURE 'Revenue Measures'[EBITDA Margin YoY (pts)] =
+    ([EBITDA Margin Actual] - [EBITDA Margin PY]) * 100
+
+MEASURE 'Revenue Measures'[EBITDA Margin YoY Display] =
+    VAR Curr = [EBITDA Margin] * 100
+    VAR Prev = [EBITDA Margin PY] * 100
+    VAR Change = Curr - Prev
+    VAR Arrow = IF(Change >= 0, "▲", "▼")
+    
+    RETURN
+    Arrow & " " &
+    FORMAT(Change, "+0.0;-0.0") & " pts" &
+    " | " &
+    FORMAT(Prev, "0.0") & "% → " &
+    FORMAT(Curr, "0.0") & "%"
+
+MEASURE 'Revenue Measures'[KPI Color] =
+    VAR val = [EBITDA Margin YoY (pts)]   -- or relevant measure
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",
+        val < 0, "#C62828",
+        "#6B7280"
+    )
+
+MEASURE 'Revenue Measures'[Revenue YoY Display] =
+    VAR Arrow = IF([Revenue YoY] >= 0, "▲", "▼")
+    
+    RETURN
+    Arrow & " " &
+    [Revenue YoY Value Formatted] &
+    " | " &
+    FORMAT([Revenue YoY %], "+0.0%;-0.0%")
+
+MEASURE 'Revenue Measures'[Revenue vs Budget Display] =
+    VAR Arrow = IF([Revenue Var BU] >= 0, "▲", "▼")
+    
+    RETURN
+    Arrow & " " &
+    [Revenue Var BU Value Formatted] &
+    " | " &
+    FORMAT([Revenue Var BU %], "+0.0%;-0.0%")
+
+MEASURE 'Revenue Measures'[Revenue YoY Color] =
+    VAR val = [Revenue YoY %]
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",
+        val < 0, "#C62828",
+        "#6B7280"
+    )
+
+MEASURE 'Revenue Measures'[Revenue vs Budget Color] =
+    VAR val = [Revenue vs Budget %]
+    RETURN
+    SWITCH(
+        TRUE(),
+        val > 0, "#2E7D32",
+        val < 0, "#C62828",
+        "#6B7280"
+    )
+
+MEASURE 'Revenue Measures'[Revenue Actual YTD Selected] =
+    TOTALYTD([Revenue Actual Selected], DimDate[MonthStartDate])
+
+MEASURE 'Revenue Measures'[Revenue YoY Value Formatted] =
+    VAR CurrSymbol = SELECTEDVALUE('Currency Table'[Symbol], "$")
+    VAR YoY = [Revenue YoY]
+    
+    RETURN
+    SWITCH(
+        TRUE(),
+        ABS(YoY) >= 1000000000, CurrSymbol & FORMAT(YoY / 1000000000, "+0.0;-0.0") & "bn",
+        ABS(YoY) >= 1000000, CurrSymbol & FORMAT(YoY / 1000000, "+0.0;-0.0") & "M",
+        CurrSymbol & FORMAT(YoY, "+#,0;-#,0")
+    )
